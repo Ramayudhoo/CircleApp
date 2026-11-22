@@ -14,13 +14,23 @@ const PORT = process.env.PORT || 3000;
 
 const server = http.createServer(app);
 
+const allowedOrigins = [
+  "http://localhost:5173",
+  "https://divine-adaptation-production-26c5.up.railway.app",
+];
+
 const io = new Server(server, {
   cors: {
-    origin: [
-      "http://localhost:5173",
-      "https://divine-adaptation-production-26c5.up.railway.app",
-    ],
+    origin: (origin, callback) => {
+      // Izinkan request tanpa origin (seperti mobile apps/curl) atau jika cocok / vercel app
+      if (!origin || allowedOrigins.includes(origin) || origin.endsWith(".vercel.app") || origin.endsWith(".koyeb.app")) {
+        callback(null, true);
+      } else {
+        callback(null, true); // fallback permissive agar tidak terblokir saat deploy baru
+      }
+    },
     methods: ["GET", "POST"],
+    credentials: true,
   },
 });
 app.use(cors());
